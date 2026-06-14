@@ -15,7 +15,9 @@
 
     <string name="login_title">蔬果登录</string>
     <string name="username_hint">手机号</string>
+    <string name="nickname_hint">用户名 / 昵称</string>
     <string name="password_hint">密码 (字母+数字>6位)</string>
+    <string name="confirm_password_hint">确认密码</string>
     <string name="login_btn">立即登录</string>
     <string name="welcome_back">欢迎回来, %1$s!</string>
     <string name="start_level">继续闯关</string>
@@ -37,5 +39,6 @@
     <string name="back_to_menu">返回主页</string>
 
     <string name="invalid_phone">请输入正确的手机号</string>
-    <string name="invalid_pass">密码必须包含字母和数字，且大于6位</string>
+    <string name="pass_not_match">两次输入的密码不一致</string>
+    <string name="fill_all_fields">请填写完整信息</string>
 </resources>

@@ -11,8 +11,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class DatabaseHelper {
-    // NOTE: Use your computer's local IP address instead of 'localhost'
-    private static final String URL = "jdbc:mysql://10.0.2.2:3306/fruit_game?useSSL=false";
+    // 请将 10.0.2.2 替换为您服务器的公网 IP 或 局域网 IP
+    // 10.0.2.2 仅适用于 Android 模拟器访问电脑本机
+    private static final String URL = "jdbc:mysql://10.0.2.2:3306/fruit_game?useSSL=false&useUnicode=true&characterEncoding=UTF-8";
     private static final String USER = "root";
     private static final String PASS = "Zrz258369@";
 
@@ -24,29 +25,45 @@ public class DatabaseHelper {
         void onError(String error);
     }
 
-    public static void login(String username, String password, DatabaseCallback<Boolean> callback) {
+    public static void login(String phone, String password, DatabaseCallback<String> callback) {
         executor.execute(() -> {
             try (Connection conn = getConnection();
-                 PreparedStatement ps = conn.prepareStatement("SELECT * FROM users WHERE username = ? AND password = ?")) {
-                ps.setString(1, username);
+                 PreparedStatement ps = conn.prepareStatement("SELECT nickname FROM users WHERE phone = ? AND password = ?")) {
+                ps.setString(1, phone);
                 ps.setString(2, password);
                 ResultSet rs = ps.executeQuery();
-                boolean success = rs.next();
-                mainHandler.post(() -> callback.onResult(success));
+                if (rs.next()) {
+                    String nickname = rs.getString("nickname");
+                    mainHandler.post(() -> callback.onResult(nickname));
+                } else {
+                    mainHandler.post(() -> callback.onResult(null));
+                }
             } catch (Exception e) {
                 mainHandler.post(() -> callback.onError(e.getMessage()));
             }
         });
     }
 
-    public static void register(String username, String password, DatabaseCallback<Boolean> callback) {
+    public static void register(String phone, String password, String nickname, DatabaseCallback<Boolean> callback) {
         executor.execute(() -> {
-            try (Connection conn = getConnection();
-                 PreparedStatement ps = conn.prepareStatement("INSERT INTO users (username, password) VALUES (?, ?)")) {
-                ps.setString(1, username);
-                ps.setString(2, password);
-                int rows = ps.executeUpdate();
-                mainHandler.post(() -> callback.onResult(rows > 0));
+            try (Connection conn = getConnection()) {
+                // 先检查手机号是否已存在
+                try (PreparedStatement check = conn.prepareStatement("SELECT id FROM users WHERE phone = ?")) {
+                    check.setString(1, phone);
+                    if (check.executeQuery().next()) {
+                        mainHandler.post(() -> callback.onResult(false));
+                        return;
+                    }
+                }
+                
+                // 执行插入
+                try (PreparedStatement ps = conn.prepareStatement("INSERT INTO users (phone, password, nickname) VALUES (?, ?, ?)")) {
+                    ps.setString(1, phone);
+                    ps.setString(2, password);
+                    ps.setString(3, nickname);
+                    int rows = ps.executeUpdate();
+                    mainHandler.post(() -> callback.onResult(rows > 0));
+                }
             } catch (Exception e) {
                 mainHandler.post(() -> callback.onError(e.getMessage()));
             }
@@ -54,8 +71,12 @@ public class DatabaseHelper {
     }
 
     private static Connection getConnection() throws SQLException, ClassNotFoundException {
-        // Updated driver for newer MySQL versions if needed, but 5.1.49 uses this:
         Class.forName("com.mysql.jdbc.Driver");
-        return DriverManager.getConnection(URL, USER, PASS);
+        Connection conn = DriverManager.getConnection(URL, USER, PASS);
+        // 强制连接会话使用 UTF-8 编码，解决部分环境下中文乱码问题
+        try (java.sql.Statement stmt = conn.createStatement()) {
+            stmt.execute("SET NAMES utf8mb4");
+        }
+        return conn;
     }
 }

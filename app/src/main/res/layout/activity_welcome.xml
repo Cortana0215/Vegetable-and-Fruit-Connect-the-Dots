@@ -35,10 +35,9 @@
     <Button
         android:id="@+id/startButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="@string/start_level"
-        android:textSize="22sp"
-        android:padding="12dp"
+        android:textSize="20sp"
         android:backgroundTint="@color/warm_primary"
         android:textColor="@android:color/white"
         android:layout_marginBottom="16dp"/>
@@ -46,10 +45,9 @@
     <Button
         android:id="@+id/levelSelectButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="@string/level_select"
-        android:textSize="18sp"
-        android:padding="12dp"
+        android:textSize="20sp"
         android:backgroundTint="@color/warm_accent"
         android:textColor="@android:color/white"
         android:layout_marginBottom="16dp"/>
@@ -57,10 +55,9 @@
     <Button
         android:id="@+id/exitButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="@string/exit"
-        android:textSize="18sp"
-        android:padding="12dp"
+        android:textSize="20sp"
         android:backgroundTint="#EF5350"
         android:textColor="@android:color/white"/>
 

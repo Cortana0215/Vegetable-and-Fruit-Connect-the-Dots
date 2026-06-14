@@ -14,27 +14,27 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        EditText username = findViewById(R.id.usernameEditText);
-        EditText password = findViewById(R.id.passwordEditText);
+        EditText phoneEditText = findViewById(R.id.usernameEditText);
+        EditText passwordEditText = findViewById(R.id.passwordEditText);
         Button loginButton = findViewById(R.id.loginButton);
         TextView goToRegister = findViewById(R.id.goToRegisterText);
 
         loginButton.setOnClickListener(v -> {
-            String user = username.getText().toString();
-            String pass = password.getText().toString();
+            String phone = phoneEditText.getText().toString().trim();
+            String pass = passwordEditText.getText().toString();
 
-            if (!user.isEmpty() && !pass.isEmpty()) {
-                DatabaseHelper.login(user, pass, new DatabaseHelper.DatabaseCallback<Boolean>() {
+            if (!phone.isEmpty() && !pass.isEmpty()) {
+                DatabaseHelper.login(phone, pass, new DatabaseHelper.DatabaseCallback<String>() {
                     @Override
-                    public void onResult(Boolean success) {
-                        if (success) {
+                    public void onResult(String nickname) {
+                        if (nickname != null) {
                             Toast.makeText(LoginActivity.this, R.string.login_success, Toast.LENGTH_SHORT).show();
                             Intent intent = new Intent(LoginActivity.this, WelcomeActivity.class);
-                            intent.putExtra("USERNAME", user);
+                            intent.putExtra("USERNAME", nickname); // 登录成功后传递昵称
                             startActivity(intent);
                             finish();
                         } else {
-                            Toast.makeText(LoginActivity.this, "用户名或密码错误", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(LoginActivity.this, "手机号或密码错误", Toast.LENGTH_SHORT).show();
                         }
                     }
 
@@ -44,7 +44,7 @@ public class LoginActivity extends AppCompatActivity {
                     }
                 });
             } else {
-                Toast.makeText(this, R.string.login_error, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "请填写完整手机号和密码", Toast.LENGTH_SHORT).show();
             }
         });
 
