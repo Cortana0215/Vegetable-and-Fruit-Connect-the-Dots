@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
+    <color name="warm_bg">#FFFDE7</color> <!-- 浅米黄 -->
+    <color name="warm_primary">#FFB74D</color> <!-- 暖橙 -->
+    <color name="warm_primary_dark">#F57C00</color> <!-- 深橙 -->
+    <color name="warm_accent">#81C784</color> <!-- 草绿 -->
+    <color name="text_dark">#5D4037</color> <!-- 巧克力棕 -->
     <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
 </resources>

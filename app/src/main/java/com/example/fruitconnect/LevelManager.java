@@ -7,17 +7,16 @@ public class LevelManager {
     private static LevelManager instance;
     private static final String PREF_NAME = "GameProgress";
     private static final String KEY_UNLOCKED_LEVEL = "UnlockedLevel";
+    private static final int TOTAL_LEVELS = 200;
     
     public static class LevelConfig {
         public int rows;
         public int cols;
-        public int timeInSeconds;
         public int fruitTypes;
 
-        public LevelConfig(int rows, int cols, int timeInSeconds, int fruitTypes) {
+        public LevelConfig(int rows, int cols, int fruitTypes) {
             this.rows = rows;
             this.cols = cols;
-            this.timeInSeconds = timeInSeconds;
             this.fruitTypes = fruitTypes;
         }
     }
@@ -25,32 +24,30 @@ public class LevelManager {
     private LevelConfig[] levels;
 
     private LevelManager() {
-        levels = new LevelConfig[20];
-        // 初始化20个关卡，难度逐渐提升
-        for (int i = 0; i < 20; i++) {
-            int rows, cols, time, types;
-            if (i < 5) { // 简单
+        levels = new LevelConfig[TOTAL_LEVELS];
+        for (int i = 0; i < TOTAL_LEVELS; i++) {
+            int rows, cols, types;
+            // 难度生成算法
+            if (i < 20) { // 入门: 4x4, 4x6
                 rows = 4;
-                cols = 4;
-                time = 120 - (i * 10); // 120, 110, 100, 90, 80
-                types = 4 + i;
-            } else if (i < 10) { // 中等
+                cols = (i < 10) ? 4 : 6;
+                types = 4 + (i / 5);
+            } else if (i < 50) { // 初级: 6x6, 6x8
                 rows = 6;
-                cols = 6;
-                time = 100 - ((i - 5) * 8); // 100, 92, 84, 76, 68
-                types = 8 + (i - 5);
-            } else if (i < 15) { // 困难
+                cols = (i < 35) ? 6 : 8;
+                types = 8 + ((i - 20) / 6);
+            } else if (i < 100) { // 中级: 8x8, 8x10
                 rows = 8;
-                cols = 8;
-                time = 90 - ((i - 10) * 5); // 90, 85, 80, 75, 70
-                types = 10 + (i - 10);
-            } else { // 专家
+                cols = (i < 75) ? 8 : 10;
+                types = 12 + ((i - 50) / 10);
+            } else { // 高级: 10x10, 10x12
                 rows = 10;
-                cols = 8; // 屏幕宽度限制，列数不宜过多
-                time = 80 - ((i - 15) * 4); // 80, 76, 72, 68, 64
-                types = 12;
+                cols = (i < 150) ? 10 : 12;
+                types = 18 + ((i - 100) / 15);
             }
-            levels[i] = new LevelConfig(rows, cols, time, types);
+            // 确保 fruitTypes 不超过最大图标数 (我们将提供约40个图标)
+            types = Math.min(types, 40);
+            levels[i] = new LevelConfig(rows, cols, types);
         }
     }
 
@@ -62,7 +59,7 @@ public class LevelManager {
     }
 
     public LevelConfig getLevelConfig(int levelIndex) {
-        if (levelIndex >= 0 && levelIndex < levels.length) {
+        if (levelIndex >= 0 && levelIndex < TOTAL_LEVELS) {
             return levels[levelIndex];
         }
         return levels[0];
@@ -75,7 +72,7 @@ public class LevelManager {
 
     public void unlockNextLevel(Context context, int currentLevel) {
         int unlocked = getUnlockedLevel(context);
-        if (currentLevel == unlocked && unlocked < 20) {
+        if (currentLevel == unlocked && unlocked < TOTAL_LEVELS) {
             SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
             prefs.edit().putInt(KEY_UNLOCKED_LEVEL, unlocked + 1).apply();
         }

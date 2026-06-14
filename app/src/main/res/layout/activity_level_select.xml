@@ -3,16 +3,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#E1F5FE"
+    android:background="@color/warm_bg"
     android:padding="16dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/select_level_title"
-        android:textSize="28sp"
+        android:textSize="26sp"
         android:textStyle="bold"
-        android:textColor="#0277BD"
+        android:textColor="@color/warm_primary_dark"
         android:layout_gravity="center"
         android:layout_marginBottom="24dp"/>
 
@@ -22,8 +22,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:numColumns="4"
-        android:verticalSpacing="16dp"
-        android:horizontalSpacing="16dp"
-        android:gravity="center"/>
+        android:verticalSpacing="12dp"
+        android:horizontalSpacing="12dp"
+        android:gravity="center"
+        android:scrollbarStyle="outsideOverlay"
+        android:scrollbars="vertical"/>
 
 </LinearLayout>

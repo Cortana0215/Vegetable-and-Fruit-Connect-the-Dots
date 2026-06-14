@@ -21,7 +21,7 @@ public class LevelSelectActivity extends AppCompatActivity {
 
         gridView.setAdapter(new BaseAdapter() {
             @Override
-            public int getCount() { return 20; }
+            public int getCount() { return 200; }
             @Override
             public Object getItem(int position) { return position + 1; }
             @Override
@@ -32,9 +32,9 @@ public class LevelSelectActivity extends AppCompatActivity {
                 Button btn;
                 if (convertView == null) {
                     btn = new Button(LevelSelectActivity.this);
-                    btn.setLayoutParams(new ViewGroup.LayoutParams(
+                    btn.setLayoutParams(new GridView.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, 
-                        ViewGroup.LayoutParams.WRAP_CONTENT
+                        200 // 固定高度
                     ));
                 } else {
                     btn = (Button) convertView;
@@ -44,7 +44,8 @@ public class LevelSelectActivity extends AppCompatActivity {
                 btn.setText(String.valueOf(level));
                 
                 if (level <= unlockedLevel) {
-                    btn.setBackgroundColor(Color.parseColor("#03A9F4"));
+                    btn.setBackgroundColor(Color.parseColor("#FFB74D")); // 暖橙色
+                    btn.setTextColor(Color.WHITE);
                     btn.setEnabled(true);
                     btn.setOnClickListener(v -> {
                         Intent intent = new Intent(LevelSelectActivity.this, MainActivity.class);
@@ -52,7 +53,8 @@ public class LevelSelectActivity extends AppCompatActivity {
                         startActivity(intent);
                     });
                 } else {
-                    btn.setBackgroundColor(Color.LTGRAY);
+                    btn.setBackgroundColor(Color.parseColor("#EEEEEE"));
+                    btn.setTextColor(Color.GRAY);
                     btn.setEnabled(false);
                 }
                 

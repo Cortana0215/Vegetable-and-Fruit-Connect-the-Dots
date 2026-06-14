@@ -3,10 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5"
+    android:background="@color/warm_bg"
     android:padding="8dp">
 
-    <!-- Top Bar: Score and Timer -->
+    <!-- 顶部状态栏 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -20,30 +20,21 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="@string/score_label"
-            android:textSize="18sp"
+            android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="#333333"/>
-
-        <ProgressBar
-            android:id="@+id/timerProgressBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="0dp"
-            android:layout_weight="2"
-            android:layout_height="wrap_content"
-            android:max="100"
-            android:progress="100"
-            android:layout_marginEnd="8dp"/>
+            android:textColor="@color/text_dark"/>
 
         <TextView
             android:id="@+id/timerTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/timer_default"
-            android:textSize="16sp"
-            android:textColor="#FF5722"/>
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/warm_primary_dark"/>
     </LinearLayout>
 
-    <!-- Game Board -->
+    <!-- 游戏棋盘 -->
     <com.example.fruitconnect.GameView
         android:id="@+id/gameView"
         android:layout_width="match_parent"
@@ -51,10 +42,9 @@
         android:layout_weight="1"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="8dp"
-        android:background="@android:color/white"
-        android:elevation="4dp"/>
+        android:background="@android:color/transparent"/>
 
-    <!-- Bottom Bar: Controls -->
+    <!-- 底部控制栏 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -68,9 +58,8 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="@string/hint"
-            android:layout_marginEnd="4dp"
-            style="?android:attr/borderlessButtonStyle"
-            android:backgroundTint="#4CAF50"
+            android:layout_marginEnd="8dp"
+            android:backgroundTint="@color/warm_accent"
             android:textColor="@android:color/white"/>
 
         <Button
@@ -79,9 +68,8 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="@string/shuffle"
-            android:layout_marginStart="4dp"
-            style="?android:attr/borderlessButtonStyle"
-            android:backgroundTint="#2196F3"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="@color/warm_primary"
             android:textColor="@android:color/white"/>
     </LinearLayout>
 

@@ -1,29 +1,41 @@
 <resources>
-    <string name="app_name">Fruit Connect</string>
-    <string name="score_label">Score: %1$d</string>
-    <string name="timer_default">60s</string>
-    <string name="timer_seconds">%1$ds</string>
-    <string name="hint">Hint</string>
-    <string name="shuffle">Shuffle</string>
-    <string name="start_game">Start Game</string>
-    <string name="exit">Exit</string>
-    <string name="game_over">Game Over</string>
-    <string name="restart">Restart</string>
-    <string name="congrats_cleared">Congratulations! Board Cleared!</string>
-    <string name="times_up">Time\'s Up!</string>
-    <string name="no_matches">No matches found! Shuffling...</string>
-    <string name="login_title">登录中心</string>
-    <string name="username_hint">用户名</string>
-    <string name="password_hint">密码</string>
+    <string name="app_name">蔬果连连看</string>
+    <string name="score_label">得分: %1$d</string>
+    <string name="timer_default">时间: 00:00</string>
+    <string name="timer_format">时间: %1$02d:%2$02d</string>
+    <string name="hint">提示</string>
+    <string name="shuffle">洗牌</string>
+    <string name="start_game">开始闯关</string>
+    <string name="exit">退出游戏</string>
+    <string name="game_over">游戏结束</string>
+    <string name="restart">重新开始</string>
+    <string name="congrats_cleared">恭喜通关！</string>
+    <string name="times_up">时间到！</string>
+    <string name="no_matches">无解啦，正在洗牌...</string>
+
+    <string name="login_title">蔬果登录</string>
+    <string name="username_hint">手机号</string>
+    <string name="password_hint">密码 (字母+数字>6位)</string>
     <string name="login_btn">立即登录</string>
     <string name="welcome_back">欢迎回来, %1$s!</string>
-    <string name="start_level">开始闯关</string>
+    <string name="start_level">继续闯关</string>
     <string name="level_select">关卡选择</string>
-    <string name="select_level_title">选择关卡</string>
+    <string name="select_level_title">关卡选择 (共200关)</string>
+
+    <string name="reg_title">加入蔬果世界</string>
+    <string name="reg_user_hint">输入手机号</string>
+    <string name="reg_pass_hint">设置密码 (字母+数字>6位)</string>
+    <string name="reg_btn">完成注册</string>
+    <string name="have_account">已有账号？返回登录</string>
+    <string name="no_account">新玩家？立即注册</string>
+
     <string name="login_success">登录成功！</string>
-    <string name="login_error">请输入用户名和密码</string>
-    <string name="win_title">过关斩将</string>
-    <string name="win_message">关卡 %1$d 通关！\n评分: %2$s\n剩余时间: %3$ds</string>
+    <string name="login_error">手机号或密码不正确</string>
+    <string name="win_title">闯关成功！</string>
+    <string name="win_message">关卡 %1$d 通关！\n评价: %2$s\n用时: %3$d秒</string>
     <string name="next_level">下一关</string>
-    <string name="back_to_menu">返回菜单</string>
+    <string name="back_to_menu">返回主页</string>
+
+    <string name="invalid_phone">请输入正确的手机号</string>
+    <string name="invalid_pass">密码必须包含字母和数字，且大于6位</string>
 </resources>

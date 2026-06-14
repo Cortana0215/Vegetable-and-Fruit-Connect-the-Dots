@@ -2,7 +2,8 @@ package com.example.fruitconnect;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.CountDownTimer;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -11,24 +12,34 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
     private GameView gameView;
     private TextView scoreTextView;
-    private ProgressBar timerProgressBar;
     private TextView timerTextView;
-    private CountDownTimer countDownTimer;
-    private long timeLeftInMillis;
-    private long totalTimeInMillis;
+    private int secondsElapsed = 0;
+    private Handler timerHandler = new Handler(Looper.getMainLooper());
     private int currentLevel;
     private LevelManager.LevelConfig levelConfig;
+
+    private Runnable timerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            secondsElapsed++;
+            int mins = secondsElapsed / 60;
+            int secs = secondsElapsed % 60;
+            timerTextView.setText(getString(R.string.timer_format, mins, secs));
+            timerHandler.postDelayed(this, 1000);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         
-        // 全面屏沉浸式适配
+        // 全面屏沉浸式
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             final WindowInsetsController controller = getWindow().getInsetsController();
             if (controller != null) {
@@ -43,16 +54,12 @@ public class MainActivity extends AppCompatActivity {
 
         gameView = findViewById(R.id.gameView);
         scoreTextView = findViewById(R.id.scoreTextView);
-        timerProgressBar = findViewById(R.id.timerProgressBar);
         timerTextView = findViewById(R.id.timerTextView);
         Button hintButton = findViewById(R.id.hintButton);
         Button shuffleButton = findViewById(R.id.shuffleButton);
 
         currentLevel = getIntent().getIntExtra("LEVEL", 1);
         levelConfig = LevelManager.getInstance().getLevelConfig(currentLevel - 1);
-        
-        totalTimeInMillis = levelConfig.timeInSeconds * 1000L;
-        timeLeftInMillis = totalTimeInMillis;
         
         gameView.initGame(levelConfig.rows, levelConfig.cols, levelConfig.fruitTypes);
         
@@ -64,7 +71,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onGameCleared() {
-                if (countDownTimer != null) countDownTimer.cancel();
+                timerHandler.removeCallbacks(timerRunnable);
                 handleWin();
             }
         });
@@ -72,28 +79,20 @@ public class MainActivity extends AppCompatActivity {
         hintButton.setOnClickListener(v -> gameView.showHint());
         shuffleButton.setOnClickListener(v -> gameView.shuffle());
 
-        startTimer();
+        timerHandler.postDelayed(timerRunnable, 1000);
     }
 
     private void handleWin() {
         LevelManager.getInstance().unlockNextLevel(this, currentLevel);
         
-        // 计算星级
-        int stars = 1;
-        float ratio = (float) timeLeftInMillis / totalTimeInMillis;
-        if (ratio > 0.7f) stars = 3;
-        else if (ratio > 0.4f) stars = 2;
-        
-        StringBuilder starStr = new StringBuilder();
-        for (int i = 0; i < stars; i++) starStr.append("⭐");
-        
-        String message = getString(R.string.win_message, currentLevel, starStr, (int)(timeLeftInMillis / 1000));
+        String stars = (secondsElapsed < 60) ? "⭐⭐⭐" : (secondsElapsed < 120) ? "⭐⭐" : "⭐";
+        String message = getString(R.string.win_message, currentLevel, stars, secondsElapsed);
 
         new AlertDialog.Builder(this)
                 .setTitle(R.string.win_title)
                 .setMessage(message)
                 .setPositiveButton(R.string.next_level, (dialog, which) -> {
-                    if (currentLevel < 20) {
+                    if (currentLevel < 200) {
                         Intent intent = new Intent(this, MainActivity.class);
                         intent.putExtra("LEVEL", currentLevel + 1);
                         startActivity(intent);
@@ -107,45 +106,9 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void startTimer() {
-        countDownTimer = new CountDownTimer(timeLeftInMillis, 1000) {
-            @Override
-            public void onTick(long millisUntilFinished) {
-                timeLeftInMillis = millisUntilFinished;
-                int secondsLeft = (int) (millisUntilFinished / 1000);
-                timerTextView.setText(getString(R.string.timer_seconds, secondsLeft));
-                timerProgressBar.setProgress((int) (millisUntilFinished * 100 / totalTimeInMillis));
-            }
-
-            @Override
-            public void onFinish() {
-                timerProgressBar.setProgress(0);
-                timerTextView.setText(getString(R.string.timer_seconds, 0));
-                showGameOverDialog(getString(R.string.times_up));
-            }
-        }.start();
-    }
-
-    private void showGameOverDialog(String message) {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.game_over)
-                .setMessage(message)
-                .setPositiveButton(R.string.restart, (dialog, which) -> {
-                    timeLeftInMillis = totalTimeInMillis;
-                    gameView.initGame(levelConfig.rows, levelConfig.cols, levelConfig.fruitTypes);
-                    scoreTextView.setText(getString(R.string.score_label, 0));
-                    startTimer();
-                })
-                .setNegativeButton(R.string.exit, (dialog, which) -> finish())
-                .setCancelable(false)
-                .show();
-    }
-
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (countDownTimer != null) {
-            countDownTimer.cancel();
-        }
+        timerHandler.removeCallbacks(timerRunnable);
     }
 }

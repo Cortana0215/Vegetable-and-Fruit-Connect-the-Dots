@@ -16,27 +16,32 @@ import java.util.List;
 public class GameView extends View {
     private int ROWS = 10;
     private int COLS = 8;
-    // We use a larger grid to allow paths around the edges
     private int[][] grid;
     private int cellWidth, cellHeight;
     private Point selectedPoint = null;
     private final Paint paint = new Paint();
-    private int numFruitTypes = 12; 
-    private final String[] fruitEmojis = {"🍎", "🍌", "🍇", "🍓", "🍉", "🍒", "🍍", "🥝", "🍊", "🍑", "🍐", "🍋"};
+    private int numFruitTypes = 12;
     private int offsetX, offsetY;
     
+    // 扩展至 40 个蔬果图标
+    private final String[] fruitEmojis = {
+        "🍎", "🍌", "🍇", "🍓", "🍉", "🍒", "🍍", "🥝", "🍊", "🍑", "🍐", "🍋",
+        "🥕", "🌽", "🥦", "🍅", "🍆", "🥔", "🍄", "🧅", "🧄", "🌶️", "🎃", "🥒",
+        "🥬", "🥗", "🥑", "🥭", "🍈", "🍏", "🥥", "🍠", "🥜", "🌰", "🍞", "🥞",
+        "🥨", "🧀", "🥚", "🥓"
+    };
+
+    private List<Point> connectionPath = null;
+    private GameListener gameListener;
+    private int score = 0;
+
     public interface GameListener {
         void onScoreUpdated(int score);
         void onGameCleared();
     }
-    
-    private GameListener gameListener;
-    private int score = 0;
 
     public GameView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        // Default init
-        initGame(4, 4, 4);
         paint.setAntiAlias(true);
     }
 
@@ -52,6 +57,8 @@ public class GameView extends View {
         
         score = 0;
         selectedPoint = null;
+        connectionPath = null;
+        
         List<Integer> fruits = new ArrayList<>();
         int totalCells = ROWS * COLS;
         int totalPairs = totalCells / 2;
@@ -68,7 +75,7 @@ public class GameView extends View {
                 grid[row][col] = fruits.get(index++);
             }
         }
-
+        
         if (getWidth() > 0) {
             updateOffsets(getWidth(), getHeight());
         }
@@ -89,18 +96,14 @@ public class GameView extends View {
         List<Integer> remainingFruits = new ArrayList<>();
         for (int r = 1; r <= ROWS; r++) {
             for (int c = 1; c <= COLS; c++) {
-                if (grid[r][c] > 0) {
-                    remainingFruits.add(grid[r][c]);
-                }
+                if (grid[r][c] > 0) remainingFruits.add(grid[r][c]);
             }
         }
         Collections.shuffle(remainingFruits);
         int index = 0;
         for (int r = 1; r <= ROWS; r++) {
             for (int c = 1; c <= COLS; c++) {
-                if (grid[r][c] > 0) {
-                    grid[r][c] = remainingFruits.get(index++);
-                }
+                if (grid[r][c] > 0) grid[r][c] = remainingFruits.get(index++);
             }
         }
         selectedPoint = null;
@@ -116,18 +119,19 @@ public class GameView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        if (grid == null) return;
+        
         canvas.translate(offsetX, offsetY);
+        
         for (int r = 1; r <= ROWS; r++) {
             for (int c = 1; c <= COLS; c++) {
-                if (grid[r][c] > 0) {
-                    drawFruit(canvas, r, c, grid[r][c]);
-                }
+                if (grid[r][c] > 0) drawFruit(canvas, r, c, grid[r][c]);
             }
         }
 
         if (selectedPoint != null) {
             paint.setStyle(Paint.Style.STROKE);
-            paint.setColor(Color.parseColor("#FFD600")); // Gold
+            paint.setColor(Color.parseColor("#FFB74D")); // 暖橙色选中框
             paint.setStrokeWidth(10);
             float left = selectedPoint.y * cellWidth + 5;
             float top = selectedPoint.x * cellHeight + 5;
@@ -138,11 +142,10 @@ public class GameView extends View {
 
         if (connectionPath != null && connectionPath.size() >= 2) {
             paint.setStyle(Paint.Style.STROKE);
-            paint.setColor(Color.parseColor("#4CAF50")); // Green line
+            paint.setColor(Color.parseColor("#81C784")); // 草绿色连线
             paint.setStrokeWidth(12);
             paint.setStrokeJoin(Paint.Join.ROUND);
             paint.setStrokeCap(Paint.Cap.ROUND);
-
             for (int i = 0; i < connectionPath.size() - 1; i++) {
                 Point p1 = connectionPath.get(i);
                 Point p2 = connectionPath.get(i + 1);
@@ -162,7 +165,7 @@ public class GameView extends View {
         canvas.drawRoundRect(left, top, right, bottom, 15, 15, paint);
         
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(Color.LTGRAY);
+        paint.setColor(Color.parseColor("#E0E0E0"));
         paint.setStrokeWidth(2);
         canvas.drawRoundRect(left, top, right, bottom, 15, 15, paint);
 
@@ -170,7 +173,6 @@ public class GameView extends View {
         paint.setTextSize(cellWidth * 0.6f);
         paint.setTextAlign(Paint.Align.CENTER);
         String emoji = fruitEmojis[(type - 1) % fruitEmojis.length];
-        
         Paint.FontMetrics fm = paint.getFontMetrics();
         float textY = r * cellHeight + cellHeight / 2f - (fm.ascent + fm.descent) / 2f;
         canvas.drawText(emoji, c * cellWidth + cellWidth / 2f, textY, paint);
@@ -199,23 +201,22 @@ public class GameView extends View {
                         List<Point> path = getConnectPath(selectedPoint, currentPoint);
                         if (path != null) {
                             connectionPath = path;
-                            
                             grid[r][c] = 0;
                             grid[selectedPoint.x][selectedPoint.y] = 0;
                             score += 10;
                             if (gameListener != null) {
                                 gameListener.onScoreUpdated(score);
-                                if (isGameCleared()) {
-                                    gameListener.onGameCleared();
-                                }
+                                if (isGameCleared()) gameListener.onGameCleared();
                             }
                             selectedPoint = null;
-                            
-                            // Auto-clear path after 300ms
                             postDelayed(() -> {
                                 connectionPath = null;
                                 invalidate();
-                            }, 300);
+                                if (!isGameCleared() && findMatch() == null) {
+                                    shuffle();
+                                    Toast.makeText(getContext(), R.string.no_matches, Toast.LENGTH_SHORT).show();
+                                }
+                            }, 200);
                         } else {
                             selectedPoint = currentPoint;
                         }
@@ -229,145 +230,89 @@ public class GameView extends View {
         return true;
     }
 
-    private boolean isGameCleared() {
-        for (int r = 1; r <= ROWS; r++) {
-            for (int c = 1; c <= COLS; c++) {
-                if (grid[r][c] > 0) return false;
-            }
-        }
-        return true;
-    }
-
-    public Point[] findMatch() {
-        for (int r1 = 1; r1 <= ROWS; r1++) {
-            for (int c1 = 1; c1 <= COLS; c1++) {
-                if (grid[r1][c1] == 0) continue;
-                for (int r2 = 1; r2 <= ROWS; r2++) {
-                    for (int c2 = 1; c2 <= COLS; c2++) {
-                        if (r1 == r2 && c1 == c2) continue;
-                        if (grid[r1][c1] == grid[r2][c2]) {
-                            Point p1 = new Point(r1, c1);
-                            Point p2 = new Point(r2, c2);
-                            if (canConnect(p1, p2)) {
-                                return new Point[]{p1, p2};
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    public void showHint() {
-        Point[] match = findMatch();
-        if (match != null) {
-            // Briefly highlight the match
-            selectedPoint = match[0];
-            invalidate();
-            // In a real app, you might want to flash both or draw a line
-        } else {
-            shuffle();
-            Toast.makeText(getContext(), R.string.no_matches, Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private List<Point> connectionPath = null;
-
     private List<Point> getConnectPath(Point p1, Point p2) {
         List<Point> path;
-        
-        path = checkLinePath(p1, p2);
-        if (path != null) return path;
-        
-        path = checkOneTurnPath(p1, p2);
-        if (path != null) return path;
-        
-        path = checkTwoTurnsPath(p1, p2);
-        if (path != null) return path;
-        
+        if ((path = checkLinePath(p1, p2)) != null) return path;
+        if ((path = checkOneTurnPath(p1, p2)) != null) return path;
+        if ((path = checkTwoTurnsPath(p1, p2)) != null) return path;
         return null;
     }
 
     private List<Point> checkLinePath(Point p1, Point p2) {
         if (p1.x == p2.x) {
-            int start = Math.min(p1.y, p2.y);
-            int end = Math.max(p1.y, p2.y);
-            for (int i = start + 1; i < end; i++) {
-                if (grid[p1.x][i] != 0) return null;
-            }
+            int start = Math.min(p1.y, p2.y), end = Math.max(p1.y, p2.y);
+            for (int i = start + 1; i < end; i++) if (grid[p1.x][i] != 0) return null;
             List<Point> path = new ArrayList<>();
-            path.add(p1);
-            path.add(p2);
-            return path;
+            path.add(p1); path.add(p2); return path;
         } else if (p1.y == p2.y) {
-            int start = Math.min(p1.x, p2.x);
-            int end = Math.max(p1.x, p2.x);
-            for (int i = start + 1; i < end; i++) {
-                if (grid[i][p1.y] != 0) return null;
-            }
+            int start = Math.min(p1.x, p2.x), end = Math.max(p1.x, p2.x);
+            for (int i = start + 1; i < end; i++) if (grid[i][p1.y] != 0) return null;
             List<Point> path = new ArrayList<>();
-            path.add(p1);
-            path.add(p2);
-            return path;
+            path.add(p1); path.add(p2); return path;
         }
         return null;
     }
 
     private List<Point> checkOneTurnPath(Point p1, Point p2) {
-        Point p3 = new Point(p1.x, p2.y);
-        Point p4 = new Point(p2.x, p1.y);
-
+        Point p3 = new Point(p1.x, p2.y), p4 = new Point(p2.x, p1.y);
         if (grid[p3.x][p3.y] == 0 && checkLinePath(p1, p3) != null && checkLinePath(p3, p2) != null) {
-            List<Point> path = new ArrayList<>();
-            path.add(p1);
-            path.add(p3);
-            path.add(p2);
-            return path;
+            List<Point> path = new ArrayList<>(); path.add(p1); path.add(p3); path.add(p2); return path;
         }
         if (grid[p4.x][p4.y] == 0 && checkLinePath(p1, p4) != null && checkLinePath(p4, p2) != null) {
-            List<Point> path = new ArrayList<>();
-            path.add(p1);
-            path.add(p4);
-            path.add(p2);
-            return path;
+            List<Point> path = new ArrayList<>(); path.add(p1); path.add(p4); path.add(p2); return path;
         }
         return null;
     }
 
     private List<Point> checkTwoTurnsPath(Point p1, Point p2) {
-        // Vertical scan
         for (int i = 0; i < ROWS + 2; i++) {
             Point p3 = new Point(i, p1.y);
             if (i != p1.x && grid[i][p1.y] != 0) continue;
             if (checkLinePath(p1, p3) != null) {
                 List<Point> pathFromP3 = checkOneTurnPath(p3, p2);
                 if (pathFromP3 != null) {
-                    List<Point> path = new ArrayList<>();
-                    path.add(p1);
-                    path.addAll(pathFromP3);
-                    return path;
+                    List<Point> path = new ArrayList<>(); path.add(p1); path.addAll(pathFromP3); return path;
                 }
             }
         }
-        // Horizontal scan
         for (int j = 0; j < COLS + 2; j++) {
             Point p3 = new Point(p1.x, j);
             if (j != p1.y && grid[p1.x][j] != 0) continue;
             if (checkLinePath(p1, p3) != null) {
                 List<Point> pathFromP3 = checkOneTurnPath(p3, p2);
                 if (pathFromP3 != null) {
-                    List<Point> path = new ArrayList<>();
-                    path.add(p1);
-                    path.addAll(pathFromP3);
-                    return path;
+                    List<Point> path = new ArrayList<>(); path.add(p1); path.addAll(pathFromP3); return path;
                 }
             }
         }
         return null;
     }
 
-    private boolean canConnect(Point p1, Point p2) {
-        return getConnectPath(p1, p2) != null;
+    private boolean isGameCleared() {
+        if (grid == null) return true;
+        for (int r = 1; r <= ROWS; r++) for (int c = 1; c <= COLS; c++) if (grid[r][c] > 0) return false;
+        return true;
+    }
+
+    public void showHint() {
+        Point[] match = findMatch();
+        if (match != null) { selectedPoint = match[0]; invalidate(); }
+        else { shuffle(); Toast.makeText(getContext(), R.string.no_matches, Toast.LENGTH_SHORT).show(); }
+    }
+
+    private Point[] findMatch() {
+        for (int r1 = 1; r1 <= ROWS; r1++) {
+            for (int c1 = 1; c1 <= COLS; c1++) {
+                if (grid[r1][c1] == 0) continue;
+                for (int r2 = 1; r2 <= ROWS; r2++) {
+                    for (int c2 = 1; c2 <= COLS; c2++) {
+                        if (r1 == r2 && c1 == c2) continue;
+                        if (grid[r1][c1] == grid[r2][c2] && getConnectPath(new Point(r1, c1), new Point(r2, c2)) != null)
+                            return new Point[]{new Point(r1, c1), new Point(r2, c2)};
+                    }
+                }
+            }
+        }
+        return null;
     }
 }
