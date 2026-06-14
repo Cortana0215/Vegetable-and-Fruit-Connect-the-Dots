@@ -1,0 +1,2 @@
+include ':app'
+rootProject.name = "Vegetable-and-Fruit-Connect-the-Dots"

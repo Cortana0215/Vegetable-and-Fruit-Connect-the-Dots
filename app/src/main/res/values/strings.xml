@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Fruit Connect</string>
+    <string name="score_label">Score: %1$d</string>
+    <string name="timer_default">60s</string>
+    <string name="timer_seconds">%1$ds</string>
+    <string name="hint">Hint</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="start_game">Start Game</string>
+    <string name="exit">Exit</string>
+    <string name="game_over">Game Over</string>
+    <string name="restart">Restart</string>
+    <string name="congrats_cleared">Congratulations! Board Cleared!</string>
+    <string name="times_up">Time\'s Up!</string>
+    <string name="no_matches">No matches found! Shuffling...</string>
+    <string name="login_title">登录中心</string>
+    <string name="username_hint">用户名</string>
+    <string name="password_hint">密码</string>
+    <string name="login_btn">立即登录</string>
+    <string name="welcome_back">欢迎回来, %1$s!</string>
+    <string name="start_level">开始闯关</string>
+    <string name="level_select">关卡选择</string>
+    <string name="select_level_title">选择关卡</string>
+    <string name="login_success">登录成功！</string>
+    <string name="login_error">请输入用户名和密码</string>
+    <string name="win_title">过关斩将</string>
+    <string name="win_message">关卡 %1$d 通关！\n评分: %2$s\n剩余时间: %3$ds</string>
+    <string name="next_level">下一关</string>
+    <string name="back_to_menu">返回菜单</string>
+</resources>
