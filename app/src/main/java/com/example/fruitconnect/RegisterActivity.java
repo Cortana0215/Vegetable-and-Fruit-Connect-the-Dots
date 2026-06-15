@@ -50,7 +50,7 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
-            DatabaseHelper.register(phone, pass, nickname, new DatabaseHelper.DatabaseCallback<Boolean>() {
+            DatabaseHelper.register(RegisterActivity.this, phone, pass, nickname, new DatabaseHelper.DatabaseCallback<Boolean>() {
                 @Override
                 public void onResult(Boolean success) {
                     if (success) {
@@ -63,7 +63,7 @@ public class RegisterActivity extends AppCompatActivity {
 
                 @Override
                 public void onError(String error) {
-                    Toast.makeText(RegisterActivity.this, "网络错误: " + error, Toast.LENGTH_LONG).show();
+                    Toast.makeText(RegisterActivity.this, "发生错误: " + error, Toast.LENGTH_LONG).show();
                 }
             });
         });

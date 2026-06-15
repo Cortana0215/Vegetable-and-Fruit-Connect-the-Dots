@@ -24,7 +24,7 @@ public class LoginActivity extends AppCompatActivity {
             String pass = passwordEditText.getText().toString();
 
             if (!phone.isEmpty() && !pass.isEmpty()) {
-                DatabaseHelper.login(phone, pass, new DatabaseHelper.DatabaseCallback<String>() {
+                DatabaseHelper.login(LoginActivity.this, phone, pass, new DatabaseHelper.DatabaseCallback<String>() {
                     @Override
                     public void onResult(String nickname) {
                         if (nickname != null) {
@@ -40,7 +40,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(String error) {
-                        Toast.makeText(LoginActivity.this, "数据库连接错误: " + error, Toast.LENGTH_LONG).show();
+                        Toast.makeText(LoginActivity.this, "发生错误: " + error, Toast.LENGTH_LONG).show();
                     }
                 });
             } else {

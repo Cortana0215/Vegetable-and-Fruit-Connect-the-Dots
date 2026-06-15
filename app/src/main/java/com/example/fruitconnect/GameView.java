@@ -9,9 +9,11 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Toast;
+import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public class GameView extends View {
     private int ROWS = 10;
@@ -22,8 +24,10 @@ public class GameView extends View {
     private final Paint paint = new Paint();
     private int numFruitTypes = 12;
     private int offsetX, offsetY;
+    private boolean isEndlessMode = false;
+    private final Random random = new Random();
+    private boolean isPaused = false;
     
-    // 扩展至 40 个蔬果图标
     private final String[] fruitEmojis = {
         "🍎", "🍌", "🍇", "🍓", "🍉", "🍒", "🍍", "🥝", "🍊", "🍑", "🍐", "🍋",
         "🥕", "🌽", "🥦", "🍅", "🍆", "🥔", "🍄", "🧅", "🧄", "🌶️", "🎃", "🥒",
@@ -38,6 +42,7 @@ public class GameView extends View {
     public interface GameListener {
         void onScoreUpdated(int score);
         void onGameCleared();
+        void onMatchBonus();
     }
 
     public GameView(Context context, AttributeSet attrs) {
@@ -49,6 +54,15 @@ public class GameView extends View {
         this.gameListener = listener;
     }
 
+    public void setEndlessMode(boolean endless) {
+        this.isEndlessMode = endless;
+    }
+
+    public void setPaused(boolean paused) {
+        this.isPaused = paused;
+        invalidate();
+    }
+
     public void initGame(int r, int c, int types) {
         this.ROWS = r;
         this.COLS = c;
@@ -58,6 +72,7 @@ public class GameView extends View {
         score = 0;
         selectedPoint = null;
         connectionPath = null;
+        isPaused = false;
         
         List<Integer> fruits = new ArrayList<>();
         int totalCells = ROWS * COLS;
@@ -93,6 +108,7 @@ public class GameView extends View {
     }
 
     public void shuffle() {
+        if (isPaused) return;
         List<Integer> remainingFruits = new ArrayList<>();
         for (int r = 1; r <= ROWS; r++) {
             for (int c = 1; c <= COLS; c++) {
@@ -121,6 +137,14 @@ public class GameView extends View {
         super.onDraw(canvas);
         if (grid == null) return;
         
+        if (isPaused) {
+            paint.setColor(ContextCompat.getColor(getContext(), R.color.text_dark));
+            paint.setTextSize(60);
+            paint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText(getContext().getString(R.string.game_paused), getWidth() / 2f, getHeight() / 2f, paint);
+            return;
+        }
+
         canvas.translate(offsetX, offsetY);
         
         for (int r = 1; r <= ROWS; r++) {
@@ -131,7 +155,7 @@ public class GameView extends View {
 
         if (selectedPoint != null) {
             paint.setStyle(Paint.Style.STROKE);
-            paint.setColor(Color.parseColor("#FFB74D")); // 暖橙色选中框
+            paint.setColor(ContextCompat.getColor(getContext(), R.color.warm_primary));
             paint.setStrokeWidth(10);
             float left = selectedPoint.y * cellWidth + 5;
             float top = selectedPoint.x * cellHeight + 5;
@@ -142,7 +166,7 @@ public class GameView extends View {
 
         if (connectionPath != null && connectionPath.size() >= 2) {
             paint.setStyle(Paint.Style.STROKE);
-            paint.setColor(Color.parseColor("#81C784")); // 草绿色连线
+            paint.setColor(ContextCompat.getColor(getContext(), R.color.warm_accent));
             paint.setStrokeWidth(12);
             paint.setStrokeJoin(Paint.Join.ROUND);
             paint.setStrokeCap(Paint.Cap.ROUND);
@@ -157,7 +181,7 @@ public class GameView extends View {
 
     private void drawFruit(Canvas canvas, int r, int c, int type) {
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.WHITE);
+        paint.setColor(ContextCompat.getColor(getContext(), R.color.white));
         float left = c * cellWidth + 8;
         float top = r * cellHeight + 8;
         float right = (c + 1) * cellWidth - 8;
@@ -185,6 +209,7 @@ public class GameView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (isPaused) return false;
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
             performClick();
             int c = (int) ((event.getX() - offsetX) / cellWidth);
@@ -201,18 +226,25 @@ public class GameView extends View {
                         List<Point> path = getConnectPath(selectedPoint, currentPoint);
                         if (path != null) {
                             connectionPath = path;
-                            grid[r][c] = 0;
-                            grid[selectedPoint.x][selectedPoint.y] = 0;
+                            int p1x = selectedPoint.x, p1y = selectedPoint.y;
+                            int p2x = r, p2y = c;
+                            grid[p2x][p2y] = 0;
+                            grid[p1x][p1y] = 0;
                             score += 10;
                             if (gameListener != null) {
                                 gameListener.onScoreUpdated(score);
-                                if (isGameCleared()) gameListener.onGameCleared();
+                                gameListener.onMatchBonus();
+                                if (!isEndlessMode && isGameCleared()) gameListener.onGameCleared();
                             }
                             selectedPoint = null;
                             postDelayed(() -> {
                                 connectionPath = null;
+                                if (isEndlessMode) {
+                                    grid[p1x][p1y] = random.nextInt(numFruitTypes) + 1;
+                                    grid[p2x][p2y] = random.nextInt(numFruitTypes) + 1;
+                                }
                                 invalidate();
-                                if (!isGameCleared() && findMatch() == null) {
+                                if (!isEndlessMode && !isGameCleared() && findMatch() == null) {
                                     shuffle();
                                     Toast.makeText(getContext(), R.string.no_matches, Toast.LENGTH_SHORT).show();
                                 }
@@ -295,6 +327,7 @@ public class GameView extends View {
     }
 
     public void showHint() {
+        if (isPaused) return;
         Point[] match = findMatch();
         if (match != null) { selectedPoint = match[0]; invalidate(); }
         else { shuffle(); Toast.makeText(getContext(), R.string.no_matches, Toast.LENGTH_SHORT).show(); }

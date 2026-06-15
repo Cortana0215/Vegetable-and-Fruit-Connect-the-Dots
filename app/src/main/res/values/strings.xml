@@ -41,4 +41,13 @@
     <string name="invalid_phone">请输入正确的手机号</string>
     <string name="pass_not_match">两次输入的密码不一致</string>
     <string name="fill_all_fields">请填写完整信息</string>
+    <string name="time_attack_mode">限时挑战</string>
+    <string name="endless_mode">无尽模式</string>
+    <string name="time_left">剩余时间: %1$d秒</string>
+    <string name="game_cleared_msg">恭喜通关！\n用时: %1$d秒</string>
+    <string name="time_attack_score">最终得分: %1$d</string>
+    <string name="pause">暂停</string>
+    <string name="resume">继续</string>
+    <string name="quit">退出</string>
+    <string name="game_paused">游戏暂停</string>
 </resources>

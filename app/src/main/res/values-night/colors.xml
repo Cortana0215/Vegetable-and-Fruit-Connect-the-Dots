@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="warm_bg">#121212</color> <!-- 深色背景 -->
+    <color name="warm_primary">#FFB74D</color> <!-- 保持暖橙，但在深色下也好看 -->
+    <color name="warm_primary_dark">#FB8C00</color>
+    <color name="warm_accent">#66BB6A</color> <!-- 稍深的草绿 -->
+    <color name="text_dark">#E0E0E0</color> <!-- 浅灰文字 -->
+    <color name="white">#2C2C2E</color> <!-- 深灰色，用于输入框背景 -->
+    <color name="black">#FFFFFF</color> <!-- 反转黑色为白色 -->
+</resources>

@@ -29,8 +29,10 @@
         android:layout_height="wrap_content"
         android:hint="@string/username_hint"
         android:inputType="phone"
-        android:background="@android:drawable/editbox_background"
+        android:background="@drawable/edit_text_bg"
         android:padding="12dp"
+        android:textColor="@color/text_dark"
+        android:textColorHint="#999999"
         android:layout_marginBottom="16dp"
         android:autofillHints="phone"/>
 
@@ -40,8 +42,10 @@
         android:layout_height="wrap_content"
         android:hint="@string/password_hint"
         android:inputType="textPassword"
-        android:background="@android:drawable/editbox_background"
+        android:background="@drawable/edit_text_bg"
         android:padding="12dp"
+        android:textColor="@color/text_dark"
+        android:textColorHint="#999999"
         android:layout_marginBottom="32dp"
         android:autofillHints="password"/>
 

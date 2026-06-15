@@ -1,64 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
     android:background="@color/warm_bg"
-    android:padding="32dp">
+    android:fillViewport="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textSize="40sp"
-        android:textStyle="bold"
-        android:textColor="@color/warm_primary_dark"
-        android:layout_marginBottom="8dp"/>
-
-    <TextView
-        android:id="@+id/userWelcomeText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/welcome_back"
-        android:textSize="18sp"
-        android:textColor="@color/text_dark"
-        android:layout_marginBottom="40dp"/>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="🍎🥦🍇🥕🌽🍒"
-        android:textSize="44sp"
-        android:layout_marginBottom="60dp"/>
-
-    <Button
-        android:id="@+id/startButton"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:text="@string/start_level"
-        android:textSize="20sp"
-        android:backgroundTint="@color/warm_primary"
-        android:textColor="@android:color/white"
-        android:layout_marginBottom="16dp"/>
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="32dp">
 
-    <Button
-        android:id="@+id/levelSelectButton"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:text="@string/level_select"
-        android:textSize="20sp"
-        android:backgroundTint="@color/warm_accent"
-        android:textColor="@android:color/white"
-        android:layout_marginBottom="16dp"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="40sp"
+            android:textStyle="bold"
+            android:textColor="@color/warm_primary_dark"
+            android:layout_marginBottom="8dp"/>
 
-    <Button
-        android:id="@+id/exitButton"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:text="@string/exit"
-        android:textSize="20sp"
-        android:backgroundTint="#EF5350"
-        android:textColor="@android:color/white"/>
+        <TextView
+            android:id="@+id/userWelcomeText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/welcome_back"
+            android:textSize="18sp"
+            android:textColor="@color/text_dark"
+            android:layout_marginBottom="24dp"/>
 
-</LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🍎🥦🍇🥕🌽🍒"
+            android:textSize="32sp"
+            android:layout_marginBottom="32dp"/>
+
+        <Button
+            android:id="@+id/startButton"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="@string/start_level"
+            android:textSize="18sp"
+            android:backgroundTint="@color/warm_primary"
+            android:textColor="@android:color/white"
+            android:layout_marginBottom="12dp"/>
+
+        <Button
+            android:id="@+id/timeAttackButton"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="@string/time_attack_mode"
+            android:textSize="18sp"
+            android:backgroundTint="#FF7043"
+            android:textColor="@android:color/white"
+            android:layout_marginBottom="12dp"/>
+
+        <Button
+            android:id="@+id/endlessButton"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="@string/endless_mode"
+            android:textSize="18sp"
+            android:backgroundTint="#5C6BC0"
+            android:textColor="@android:color/white"
+            android:layout_marginBottom="12dp"/>
+
+        <Button
+            android:id="@+id/levelSelectButton"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="@string/level_select"
+            android:textSize="18sp"
+            android:backgroundTint="@color/warm_accent"
+            android:textColor="@android:color/white"
+            android:layout_marginBottom="12dp"/>
+
+        <Button
+            android:id="@+id/exitButton"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="@string/exit"
+            android:textSize="18sp"
+            android:backgroundTint="#EF5350"
+            android:textColor="@android:color/white"/>
+
+    </LinearLayout>
+</ScrollView>

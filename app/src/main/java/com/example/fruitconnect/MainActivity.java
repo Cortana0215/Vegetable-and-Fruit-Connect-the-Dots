@@ -8,31 +8,50 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.Button;
-import android.widget.ProgressBar;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
     private GameView gameView;
     private TextView scoreTextView;
     private TextView timerTextView;
-    private int secondsElapsed = 0;
+    private ImageButton pauseButton;
+    private int secondsLeft = 0; // For Time Attack
+    private int secondsElapsed = 0; // For Classic
     private Handler timerHandler = new Handler(Looper.getMainLooper());
     private int currentLevel;
     private LevelManager.LevelConfig levelConfig;
+    private GameMode gameMode = GameMode.CLASSIC;
+    private int score = 0;
+    private boolean isPaused = false;
 
     private Runnable timerRunnable = new Runnable() {
         @Override
         public void run() {
-            secondsElapsed++;
-            int mins = secondsElapsed / 60;
-            int secs = secondsElapsed % 60;
-            timerTextView.setText(getString(R.string.timer_format, mins, secs));
+            if (isPaused) return;
+            
+            if (gameMode == GameMode.CLASSIC) {
+                secondsElapsed++;
+                updateTimerDisplay(secondsElapsed);
+            } else {
+                secondsLeft--;
+                updateTimerDisplay(secondsLeft);
+                if (secondsLeft <= 0) {
+                    handleGameOver();
+                    return;
+                }
+            }
             timerHandler.postDelayed(this, 1000);
         }
     };
+
+    private void updateTimerDisplay(int seconds) {
+        int mins = seconds / 60;
+        int secs = seconds % 60;
+        timerTextView.setText(getString(R.string.timer_format, mins, secs));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,17 +74,29 @@ public class MainActivity extends AppCompatActivity {
         gameView = findViewById(R.id.gameView);
         scoreTextView = findViewById(R.id.scoreTextView);
         timerTextView = findViewById(R.id.timerTextView);
+        pauseButton = findViewById(R.id.pauseButton);
         Button hintButton = findViewById(R.id.hintButton);
         Button shuffleButton = findViewById(R.id.shuffleButton);
 
         currentLevel = getIntent().getIntExtra("LEVEL", 1);
+        String modeStr = getIntent().getStringExtra("MODE");
+        if (modeStr != null) gameMode = GameMode.valueOf(modeStr);
+
         levelConfig = LevelManager.getInstance().getLevelConfig(currentLevel - 1);
         
+        if (gameMode == GameMode.TIME_ATTACK) {
+            secondsLeft = 60; // Start with 60 seconds
+        } else if (gameMode == GameMode.ENDLESS) {
+            secondsLeft = 120; // 2 minutes
+            gameView.setEndlessMode(true);
+        }
+
         gameView.initGame(levelConfig.rows, levelConfig.cols, levelConfig.fruitTypes);
         
         gameView.setGameListener(new GameView.GameListener() {
             @Override
-            public void onScoreUpdated(int score) {
+            public void onScoreUpdated(int newScore) {
+                score = newScore;
                 scoreTextView.setText(getString(R.string.score_label, score));
             }
 
@@ -74,12 +105,39 @@ public class MainActivity extends AppCompatActivity {
                 timerHandler.removeCallbacks(timerRunnable);
                 handleWin();
             }
+
+            @Override
+            public void onMatchBonus() {
+                if (gameMode == GameMode.TIME_ATTACK || gameMode == GameMode.ENDLESS) {
+                    secondsLeft += 2; // Bonus 2 seconds for every match
+                }
+            }
         });
 
-        hintButton.setOnClickListener(v -> gameView.showHint());
-        shuffleButton.setOnClickListener(v -> gameView.shuffle());
+        hintButton.setOnClickListener(v -> {
+            if (!isPaused) gameView.showHint();
+        });
+        shuffleButton.setOnClickListener(v -> {
+            if (!isPaused) gameView.shuffle();
+        });
+        pauseButton.setOnClickListener(v -> showPauseDialog());
 
         timerHandler.postDelayed(timerRunnable, 1000);
+    }
+
+    private void showPauseDialog() {
+        isPaused = true;
+        gameView.setPaused(true);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.game_paused)
+                .setCancelable(false)
+                .setPositiveButton(R.string.resume, (dialog, which) -> {
+                    isPaused = false;
+                    gameView.setPaused(false);
+                    timerHandler.postDelayed(timerRunnable, 1000);
+                })
+                .setNegativeButton(R.string.quit, (dialog, which) -> finish())
+                .show();
     }
 
     private void handleWin() {
@@ -95,6 +153,7 @@ public class MainActivity extends AppCompatActivity {
                     if (currentLevel < 200) {
                         Intent intent = new Intent(this, MainActivity.class);
                         intent.putExtra("LEVEL", currentLevel + 1);
+                        intent.putExtra("MODE", gameMode.name());
                         startActivity(intent);
                         finish();
                     } else {
@@ -104,6 +163,34 @@ public class MainActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.back_to_menu, (dialog, which) -> finish())
                 .setCancelable(false)
                 .show();
+    }
+
+    private void handleGameOver() {
+        timerHandler.removeCallbacks(timerRunnable);
+        String title = (gameMode == GameMode.CLASSIC) ? getString(R.string.times_up) : getString(R.string.game_over);
+        String message = (gameMode == GameMode.CLASSIC) ? "关卡未完成" : "最终得分: " + score;
+
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.restart, (dialog, which) -> {
+                    recreate();
+                })
+                .setNegativeButton(R.string.back_to_menu, (dialog, which) -> finish())
+                .setCancelable(false)
+                .show();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        isPaused = true;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Don't auto-resume game timer here, let the user click the resume button if we showed the dialog
     }
 
     @Override

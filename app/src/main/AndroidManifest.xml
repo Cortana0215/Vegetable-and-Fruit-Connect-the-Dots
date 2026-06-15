@@ -9,7 +9,8 @@
         android:allowBackup="true"
         android:label="Fruit Connect"
         android:supportsRtl="true"
-        android:theme="@style/Theme.FruitConnect">
+        android:theme="@style/Theme.FruitConnect"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".LoginActivity"
             android:exported="true"
