@@ -8,11 +8,29 @@ import android.os.Looper;
 public class DatabaseHelper {
     private static final String PREF_USERS = "LocalUsers";
     private static final String PREF_NICKNAMES = "LocalNicknames";
+    private static final String PREF_SESSION = "UserSession";
+    private static final String KEY_CURRENT_USER = "current_user_phone";
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     public interface DatabaseCallback<T> {
         void onResult(T result);
         void onError(String error);
+    }
+
+    /**
+     * 保存当前登录用户
+     */
+    public static void setCurrentUser(Context context, String phone) {
+        SharedPreferences sessionPrefs = context.getSharedPreferences(PREF_SESSION, Context.MODE_PRIVATE);
+        sessionPrefs.edit().putString(KEY_CURRENT_USER, phone).apply();
+    }
+
+    /**
+     * 获取当前登录用户
+     */
+    public static String getCurrentUser(Context context) {
+        SharedPreferences sessionPrefs = context.getSharedPreferences(PREF_SESSION, Context.MODE_PRIVATE);
+        return sessionPrefs.getString(KEY_CURRENT_USER, "default_user");
     }
 
     /**
@@ -25,11 +43,53 @@ public class DatabaseHelper {
         String savedPassword = userPrefs.getString(phone, null);
         
         if (savedPassword != null && savedPassword.equals(password)) {
+            setCurrentUser(context, phone); // 登录成功，保存当前用户
             String nickname = nickPrefs.getString(phone, "玩家");
             mainHandler.postDelayed(() -> callback.onResult(nickname), 200);
         } else {
             mainHandler.postDelayed(() -> callback.onResult(null), 200);
         }
+    }
+
+    /**
+     * 获取当前登录用户的昵称
+     */
+    public static String getCurrentNickname(Context context) {
+        String phone = getCurrentUser(context);
+        SharedPreferences nickPrefs = context.getSharedPreferences(PREF_NICKNAMES, Context.MODE_PRIVATE);
+        return nickPrefs.getString(phone, "玩家");
+    }
+
+    /**
+     * 更新昵称
+     */
+    public static void updateNickname(Context context, String newNickname) {
+        String phone = getCurrentUser(context);
+        SharedPreferences nickPrefs = context.getSharedPreferences(PREF_NICKNAMES, Context.MODE_PRIVATE);
+        nickPrefs.edit().putString(phone, newNickname).apply();
+    }
+
+    /**
+     * 更新密码
+     */
+    public static boolean updatePassword(Context context, String oldPass, String newPass) {
+        String phone = getCurrentUser(context);
+        SharedPreferences userPrefs = context.getSharedPreferences(PREF_USERS, Context.MODE_PRIVATE);
+        String savedPass = userPrefs.getString(phone, null);
+        
+        if (savedPass != null && savedPass.equals(oldPass)) {
+            userPrefs.edit().putString(phone, newPass).apply();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * 退出登录
+     */
+    public static void logout(Context context) {
+        SharedPreferences sessionPrefs = context.getSharedPreferences(PREF_SESSION, Context.MODE_PRIVATE);
+        sessionPrefs.edit().remove(KEY_CURRENT_USER).apply();
     }
 
     /**

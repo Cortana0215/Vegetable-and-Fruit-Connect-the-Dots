@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="@color/warm_bg"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="个人账号管理"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/warm_primary_dark"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="30dp"/>
+
+    <TextView
+        android:id="@+id/currentAccountText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="当前账号: 13800000000"
+        android:textSize="16sp"
+        android:textColor="@color/text_dark"
+        android:layout_marginBottom="20dp"/>
+
+    <EditText
+        android:id="@+id/editNickname"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="新昵称"
+        android:inputType="textPersonName"
+        android:layout_marginBottom="10dp"/>
+
+    <Button
+        android:id="@+id/updateNicknameButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="修改昵称"
+        android:backgroundTint="@color/warm_primary"
+        android:textColor="@android:color/white"
+        android:layout_marginBottom="30dp"/>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#DDDDDD"
+        android:layout_marginBottom="30dp"/>
+
+    <EditText
+        android:id="@+id/oldPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="原密码"
+        android:inputType="textPassword"
+        android:layout_marginBottom="10dp"/>
+
+    <EditText
+        android:id="@+id/newPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="新密码"
+        android:inputType="textPassword"
+        android:layout_marginBottom="10dp"/>
+
+    <Button
+        android:id="@+id/updatePasswordButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="修改密码"
+        android:backgroundTint="@color/warm_primary"
+        android:textColor="@android:color/white"
+        android:layout_marginBottom="40dp"/>
+
+    <Button
+        android:id="@+id/switchAccountButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="切换账号 / 退出登录"
+        android:backgroundTint="#EF5350"
+        android:textColor="@android:color/white"
+        android:layout_marginBottom="10dp"/>
+
+    <Button
+        android:id="@+id/backButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="返回游戏"
+        android:backgroundTint="#9E9E9E"
+        android:textColor="@android:color/white"/>
+
+</LinearLayout>

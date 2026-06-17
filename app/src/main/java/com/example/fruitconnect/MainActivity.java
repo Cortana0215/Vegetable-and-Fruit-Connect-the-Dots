@@ -73,6 +73,7 @@ public class MainActivity extends AppCompatActivity {
 
         gameView = findViewById(R.id.gameView);
         scoreTextView = findViewById(R.id.scoreTextView);
+        scoreTextView.setText(getString(R.string.score_label, 0)); // 初始化得分显示
         timerTextView = findViewById(R.id.timerTextView);
         pauseButton = findViewById(R.id.pauseButton);
         Button hintButton = findViewById(R.id.hintButton);

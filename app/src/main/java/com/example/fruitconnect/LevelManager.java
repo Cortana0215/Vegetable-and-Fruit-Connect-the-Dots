@@ -66,14 +66,18 @@ public class LevelManager {
     }
 
     public int getUnlockedLevel(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        String currentUser = DatabaseHelper.getCurrentUser(context);
+        String prefName = PREF_NAME + "_" + currentUser;
+        SharedPreferences prefs = context.getSharedPreferences(prefName, Context.MODE_PRIVATE);
         return prefs.getInt(KEY_UNLOCKED_LEVEL, 1);
     }
 
     public void unlockNextLevel(Context context, int currentLevel) {
         int unlocked = getUnlockedLevel(context);
         if (currentLevel == unlocked && unlocked < TOTAL_LEVELS) {
-            SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            String currentUser = DatabaseHelper.getCurrentUser(context);
+            String prefName = PREF_NAME + "_" + currentUser;
+            SharedPreferences prefs = context.getSharedPreferences(prefName, Context.MODE_PRIVATE);
             prefs.edit().putInt(KEY_UNLOCKED_LEVEL, unlocked + 1).apply();
         }
     }
