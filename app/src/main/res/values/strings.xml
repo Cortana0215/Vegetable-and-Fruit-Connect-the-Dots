@@ -50,4 +50,21 @@
     <string name="resume">继续</string>
     <string name="quit">退出</string>
     <string name="game_paused">游戏暂停</string>
+
+    <!-- 个人中心相关 -->
+    <string name="profile_title">个人账号管理</string>
+    <string name="current_account">当前账号: %1$s</string>
+    <string name="new_nickname_hint">新昵称</string>
+    <string name="update_nickname_btn">修改昵称</string>
+    <string name="old_password_hint">原密码</string>
+    <string name="new_password_hint">新密码</string>
+    <string name="update_password_btn">修改密码</string>
+    <string name="switch_account_btn">切换账号 / 退出登录</string>
+    <string name="back_to_game">返回游戏</string>
+    <string name="nickname_updated">昵称已修改</string>
+    <string name="invalid_nickname">请输入有效昵称</string>
+    <string name="pass_too_short">新密码长度需至少6位</string>
+    <string name="pass_updated">密码修改成功</string>
+    <string name="old_pass_error">原密码错误</string>
+    <string name="allow_skip_levels">允许跳过关卡</string>
 </resources>

@@ -30,7 +30,14 @@ public class DatabaseHelper {
      */
     public static String getCurrentUser(Context context) {
         SharedPreferences sessionPrefs = context.getSharedPreferences(PREF_SESSION, Context.MODE_PRIVATE);
-        return sessionPrefs.getString(KEY_CURRENT_USER, "default_user");
+        return sessionPrefs.getString(KEY_CURRENT_USER, null);
+    }
+
+    /**
+     * 判断是否已登录
+     */
+    public static boolean isLoggedIn(Context context) {
+        return getCurrentUser(context) != null;
     }
 
     /**

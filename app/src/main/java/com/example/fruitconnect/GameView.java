@@ -90,19 +90,17 @@ public class GameView extends View {
                 grid[row][col] = fruits.get(index++);
             }
         }
-        
-        if (getWidth() > 0) {
-            updateOffsets(getWidth(), getHeight());
-        }
         invalidate();
     }
 
     private void updateOffsets(int w, int h) {
-        int availWidth = w / (COLS + 2);
-        int availHeight = h / (ROWS + 2);
-        int size = Math.min(availWidth, availHeight);
-        cellWidth = size;
-        cellHeight = size;
+        float density = getResources().getDisplayMetrics().density;
+        int fixedSize = (int) (50 * density);
+        cellWidth = fixedSize;
+        cellHeight = fixedSize;
+        
+        // 居中对齐逻辑：(画布宽度 - 矩阵实际宽度) / 2
+        // 矩阵实际宽度包含内部格子(COLS)和最外圈留空(2)
         offsetX = (w - (COLS + 2) * cellWidth) / 2;
         offsetY = (h - (ROWS + 2) * cellHeight) / 2;
     }
@@ -127,16 +125,13 @@ public class GameView extends View {
     }
 
     @Override
-    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-        super.onSizeChanged(w, h, oldw, oldh);
-        updateOffsets(w, h);
-    }
-
-    @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (grid == null) return;
         
+        // 每次绘制前重新计算偏移量，确保居中
+        updateOffsets(getWidth(), getHeight());
+
         if (isPaused) {
             paint.setColor(ContextCompat.getColor(getContext(), R.color.text_dark));
             paint.setTextSize(60);
@@ -145,6 +140,7 @@ public class GameView extends View {
             return;
         }
 
+        canvas.save();
         canvas.translate(offsetX, offsetY);
         
         for (int r = 1; r <= ROWS; r++) {
@@ -177,6 +173,7 @@ public class GameView extends View {
                         p2.y * cellWidth + cellWidth / 2f, p2.x * cellHeight + cellHeight / 2f, paint);
             }
         }
+        canvas.restore();
     }
 
     private void drawFruit(Canvas canvas, int r, int c, int type) {

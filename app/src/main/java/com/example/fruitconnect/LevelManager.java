@@ -27,25 +27,37 @@ public class LevelManager {
         levels = new LevelConfig[TOTAL_LEVELS];
         for (int i = 0; i < TOTAL_LEVELS; i++) {
             int rows, cols, types;
-            // 难度生成算法
-            if (i < 20) { // 入门: 4x4, 4x6
+            
+            // 为了保持图标大小一致（50dp）且不超出屏幕，我们需要限制最大行列数
+            // 同时随着关卡推进，矩阵逐渐变大
+            
+            if (i < 20) { // 极简：4x4
+                cols = 4;
                 rows = 4;
-                cols = (i < 10) ? 4 : 6;
                 types = 4 + (i / 5);
-            } else if (i < 50) { // 初级: 6x6, 6x8
-                rows = 6;
-                cols = (i < 35) ? 6 : 8;
-                types = 8 + ((i - 20) / 6);
-            } else if (i < 100) { // 中级: 8x8, 8x10
-                rows = 8;
-                cols = (i < 75) ? 8 : 10;
-                types = 12 + ((i - 50) / 10);
-            } else { // 高级: 10x10, 10x12
-                rows = 10;
-                cols = (i < 150) ? 10 : 12;
-                types = 18 + ((i - 100) / 15);
+            } else if (i < 50) { // 初级：4x6 到 4x8
+                cols = 4;
+                rows = 6 + ((i - 20) / 15) * 2;
+                types = 8 + (i / 10);
+            } else if (i < 100) { // 中级：6x8 到 6x10
+                cols = 6;
+                rows = 8 + ((i - 50) / 25) * 2;
+                types = 12 + (i / 12);
+            } else if (i < 150) { // 高级：6x10 到 6x12
+                cols = 6;
+                rows = 10 + ((i - 100) / 25) * 2;
+                types = 18 + (i / 15);
+            } else { // 终极：6x14 (这几乎是50dp图标在普通手机上的纵向极限)
+                cols = 6;
+                rows = 14;
+                types = 25 + (i / 20);
             }
-            // 确保 fruitTypes 不超过最大图标数 (我们将提供约40个图标)
+            
+            // 确保总数是偶数
+            if ((rows * cols) % 2 != 0) {
+                rows++;
+            }
+
             types = Math.min(types, 40);
             levels[i] = new LevelConfig(rows, cols, types);
         }

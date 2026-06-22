@@ -26,16 +26,16 @@ public class ProfileActivity extends AppCompatActivity {
         String phone = DatabaseHelper.getCurrentUser(this);
         String nickname = DatabaseHelper.getCurrentNickname(this);
         
-        currentAccountText.setText("当前账号: " + phone);
+        currentAccountText.setText(getString(R.string.current_account, phone));
         editNickname.setText(nickname);
 
         updateNicknameButton.setOnClickListener(v -> {
             String newNick = editNickname.getText().toString().trim();
             if (!newNick.isEmpty()) {
                 DatabaseHelper.updateNickname(this, newNick);
-                Toast.makeText(this, "昵称已修改", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.nickname_updated, Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "请输入有效昵称", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.invalid_nickname, Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -43,15 +43,15 @@ public class ProfileActivity extends AppCompatActivity {
             String oldP = oldPassword.getText().toString();
             String newP = newPassword.getText().toString();
             if (newP.length() < 6) {
-                Toast.makeText(this, "新密码长度需至少6位", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.pass_too_short, Toast.LENGTH_SHORT).show();
                 return;
             }
             if (DatabaseHelper.updatePassword(this, oldP, newP)) {
-                Toast.makeText(this, "密码修改成功", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.pass_updated, Toast.LENGTH_SHORT).show();
                 oldPassword.setText("");
                 newPassword.setText("");
             } else {
-                Toast.makeText(this, "原密码错误", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.old_pass_error, Toast.LENGTH_SHORT).show();
             }
         });
 

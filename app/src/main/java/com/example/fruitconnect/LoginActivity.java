@@ -12,6 +12,14 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // 自动登录逻辑
+        if (DatabaseHelper.isLoggedIn(this)) {
+            startActivity(new Intent(this, WelcomeActivity.class));
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_login);
 
         EditText phoneEditText = findViewById(R.id.usernameEditText);

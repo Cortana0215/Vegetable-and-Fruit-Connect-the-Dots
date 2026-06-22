@@ -16,7 +16,7 @@ public class WelcomeActivity extends AppCompatActivity {
         Button timeAttackButton = findViewById(R.id.timeAttackButton);
         Button endlessButton = findViewById(R.id.endlessButton);
         Button levelSelectButton = findViewById(R.id.levelSelectButton);
-        Button profileButton = findViewById(R.id.profileButton);
+        android.view.View profileButton = findViewById(R.id.profileButton);
         Button exitButton = findViewById(R.id.exitButton);
         TextView welcomeText = findViewById(R.id.userWelcomeText);
         

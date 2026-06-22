@@ -14,7 +14,16 @@
         android:textStyle="bold"
         android:textColor="@color/warm_primary_dark"
         android:layout_gravity="center"
-        android:layout_marginBottom="24dp"/>
+        android:layout_marginBottom="8dp"/>
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/skipLevelSwitch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/allow_skip_levels"
+        android:layout_gravity="center"
+        android:layout_marginBottom="16dp"
+        android:textColor="@color/text_dark"/>
 
     <GridView
         android:id="@+id/levelGridView"
